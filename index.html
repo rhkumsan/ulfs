@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<!-- saved from url=(0099)file:///C:/Users/ragha/OneDrive/%D8%B3%D8%B7%D8%AD%20%D8%A7%D9%84%D9%85%D9%83%D8%AA%D8%A8/ulfs.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ULFS - University Lost &amp; Found System</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+    body { background: #f3f5f9; color: #1e293b; }
+    header { background: #0f3d5e; color: white; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    header h1 { font-size: 20px; }
+    header span { font-size: 13px; background: #1d6fa5; padding: 4px 10px; border-radius: 12px; }
+    nav { background: #ffffff; padding: 12px 32px; display: flex; gap: 12px; border-bottom: 1px solid #e2e8f0; }
+    nav button { background: #e2e8f0; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; color: #334155; }
+    nav button.active { background: #0f3d5e; color: white; }
+    .container { max-width: 1050px; margin: 24px auto; padding: 0 20px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .search-bar { display: flex; gap: 10px; margin-bottom: 20px; background: white; padding: 16px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .search-bar input, .search-bar select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; flex: 1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .card { background: white; border-radius: 10px; padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-top: 4px solid #0f3d5e; }
+    .card.lost { border-top-color: #dc2626; }
+    .card.found { border-top-color: #16a34a; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+    .badge.lost { background: #fee2e2; color: #dc2626; }
+    .badge.found { background: #dcfce7; color: #16a34a; }
+    .badge.returned { background: #e0e7ff; color: #3730a3; }
+    .card h3 { font-size: 17px; margin-bottom: 6px; }
+    .card p { font-size: 13.5px; color: #475569; margin-bottom: 6px; }
+    .btn { background: #0f3d5e; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-top: 8px; }
+    .btn.green { background: #16a34a; }
+    .form-box { background: white; padding: 24px; border-radius: 10px; max-width: 550px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .form-box h2 { margin-bottom: 16px; color: #0f3d5e; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { background: #0f3d5e; color: white; }
+    .alert { background: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; display: none; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 University Lost &amp; Found System (ULFS)</h1>
+  <span>Campus Portal | Student: Raghad (ID: 4410293)</span>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('dashboard', this)">1. Browse Items &amp; Search</button>
+  <button onclick="showTab('report', this)">2. Report Lost / Found Item</button>
+  <button onclick="showTab('admin', this)">3. Security Staff Dashboard</button>
+  <button onclick="showTab('login', this)">4. University Login</button>
+</nav>
+
+<div class="container">
+
+  <!-- TAB 1: DASHBOARD & SEARCH -->
+  <div id="dashboard" class="section active">
+    <div class="search-bar">
+      <input type="text" id="searchInput" onkeyup="filterItems()" placeholder="Search by item name (e.g., iPhone, Keys, Wallet)...">
+      <select id="typeFilter" onchange="filterItems()">
+        <option value="ALL">All Statuses</option>
+        <option value="LOST">Lost Items</option>
+        <option value="FOUND">Found Items</option>
+      </select>
+      <select id="catFilter" onchange="filterItems()">
+        <option value="ALL">All Categories</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Documents">ID / Documents</option>
+        <option value="Accessories">Accessories &amp; Keys</option>
+      </select>
+    </div>
+
+    <div id="claimAlert" class="alert">✅ Ownership claim submitted! Campus Security will review your verification details.</div>
+
+    <div class="grid" id="itemsGrid">
+      <div class="card found" data-type="FOUND" data-cat="Electronics">
+        <span class="badge found">FOUND</span>
+        <h3>Apple AirPods Pro (White Case)</h3>
+        <p><strong>Category:</strong> Electronics</p>
+        <p><strong>Location:</strong> Building B - Computer Lab 204</p>
+        <p><strong>Date:</strong> Dec 01, 2026 | <strong>Drop-off:</strong> Main Security Desk</p>
+        <button class="btn" onclick="claimItem('Apple AirPods Pro')">Submit Ownership Claim</button>
+      </div>
+
+      <div class="card lost" data-type="LOST" data-cat="Documents">
+        <span class="badge lost">LOST</span>
+        <h3>University Student ID &amp; Lanyard</h3>
+        <p><strong>Category:</strong> Documents</p>
+        <p><strong>Last Seen:</strong> Central Library - 2nd Floor</p>
+        <p><strong>Date:</strong> Dec 02, 2026 | <strong>Contact:</strong> Student Portal</p>
+        <button class="btn green" onclick="claimItem('Student ID')">I Found This Item</button>
+      </div>
+
+      <div class="card found" data-type="FOUND" data-cat="Accessories">
+        <span class="badge found">FOUND</span>
+        <h3>Silver Car Key Fob (Toyota)</h3>
+        <p><strong>Category:</strong> Accessories &amp; Keys</p>
+        <p><strong>Location:</strong> Cafeteria Entrance</p>
+        <p><strong>Date:</strong> Dec 02, 2026 | <strong>Drop-off:</strong> Gate 1 Security</p>
+        <button class="btn" onclick="claimItem('Silver Car Key')">Submit Ownership Claim</button>
+      </div>
+
+      <div class="card lost" data-type="LOST" data-cat="Electronics">
+        <span class="badge lost">LOST</span>
+        <h3>Black HP Laptop Charger (65W)</h3>
+        <p><strong>Category:</strong> Electronics</p>
+        <p><strong>Last Seen:</strong> Lecture Hall 105</p>
+        <p><strong>Date:</strong> Nov 30, 2026 | <strong>Status:</strong> Active Search</p>
+        <button class="btn green" onclick="claimItem('HP Laptop Charger')">I Found This Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: REPORT ITEM -->
+  <div id="report" class="section">
+    <div class="form-box">
+      <h2>Report Lost or Found Item</h2>
+      <div id="reportAlert" class="alert">✅ Item report saved and published to the campus portal!</div>
+      <div class="form-group">
+        <label>Report Type</label>
+        <select id="repType">
+          <option value="LOST">Lost Item</option>
+          <option value="FOUND">Found Item</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Item Title</label>
+        <input type="text" id="repTitle" placeholder="e.g., Blue Stainless Water Bottle">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="repCat">
+          <option>Electronics</option>
+          <option>ID / Documents</option>
+          <option>Accessories &amp; Keys</option>
+          <option>Books &amp; Bags</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Campus Location (Last Seen / Drop-off)</label>
+        <input type="text" id="repLoc" placeholder="e.g., College of Computing - Room 302">
+      </div>
+      <div class="form-group">
+        <label>Description &amp; Distinguishing Marks</label>
+        <textarea rows="3" placeholder="Color, brand, stickers, or serial details..."></textarea>
+      </div>
+      <button class="btn" style="width:100%; padding:11px;" onclick="submitReport()">Publish Report</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: SECURITY ADMIN DASHBOARD -->
+  <div id="admin" class="section">
+    <h2 style="margin-bottom:14px; color:#0f3d5e;">Campus Security Verification &amp; Handover Panel</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Claim ID</th>
+          <th>Item Name</th>
+          <th>Claimant (Student ID)</th>
+          <th>Proof Provided</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>#CLM-104</td>
+          <td>Apple AirPods Pro</td>
+          <td>Sara Ahmed (4420188)</td>
+          <td>Serial number ends with X9K2</td>
+          <td><span class="badge found" id="st1">Pending Review</span></td>
+          <td><button class="btn green" onclick="document.getElementById('st1').innerText='Approved &amp; Returned'; document.getElementById('st1').className='badge returned';">Approve Handover</button></td>
+        </tr>
+        <tr>
+          <td>#CLM-105</td>
+          <td>Silver Car Key Fob</td>
+          <td>Noura Khalid (4410512)</td>
+          <td>Keychain has blue university tag</td>
+          <td><span class="badge returned">Returned</span></td>
+          <td><em>Completed</em></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TAB 4: UNIVERSITY LOGIN -->
+  <div id="login" class="section">
+    <div class="form-box" style="max-width:420px; margin-top:30px;">
+      <h2>University SSO Login</h2>
+      <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Sign in using your official university credentials.</p>
+      <div class="form-group">
+        <label>University Email / ID</label>
+        <input type="text" value="4410293@university.edu.sa">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" value="••••••••••••">
+      </div>
+      <button class="btn" style="width:100%; padding:11px;" onclick="showTab('dashboard', document.querySelector('nav button'))">Sign In</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function filterItems() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const type = document.getElementById('typeFilter').value;
+    const cat = document.getElementById('catFilter').value;
+    document.querySelectorAll('#itemsGrid .card').forEach(card => {
+      const text = card.innerText.toLowerCase();
+      const matchQ = text.includes(q);
+      const matchT = (type === 'ALL' || card.dataset.type === type);
+      const matchC = (cat === 'ALL' || card.dataset.cat === cat);
+      card.style.display = (matchQ && matchT && matchC) ? 'block' : 'none';
+    });
+  }
+
+  function claimItem(name) {
+    const alertBox = document.getElementById('claimAlert');
+    alertBox.innerText = `✅ Ownership claim submitted for "${name}". Campus Security will verify your request.`;
+    alertBox.style.display = 'block';
+  }
+
+  function submitReport() {
+    document.getElementById('reportAlert').style.display = 'block';
+  }
+</script>
+
+</body></html>
